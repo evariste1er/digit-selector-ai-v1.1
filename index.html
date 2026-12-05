@@ -1,175 +1,42 @@
-<!doctype html>
-<html lang="fr">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0b1220">
-<title>DERIV DIGIT AI</title>
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101827"><title>DERIV DIGIT AI</title>
 <style>
-:root{color-scheme:dark;--bg:#08111f;--panel:#111d30;--panel2:#0d1829;--line:#243650;--txt:#edf4ff;--muted:#91a4bf;--cyan:#42d6e8;--green:#36d399;--red:#fb7185;--amber:#fbbf24}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 15% 0%,#142744 0,#08111f 42%);color:var(--txt);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-.wrap{max-width:1180px;margin:auto;padding:22px}.top{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:20px}
-.brand{display:flex;align-items:center;gap:12px}.logo{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,#1dd6df,#4776f5);display:grid;place-items:center;font-weight:900;color:#06111d}
-h1{font-size:22px;margin:0;letter-spacing:.5px}.sub{color:var(--muted);font-size:12px}.status{border:1px solid var(--line);padding:8px 12px;border-radius:999px;color:var(--muted);font-size:12px}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--red);margin-right:7px}
-.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:14px}.card{background:linear-gradient(180deg,rgba(18,31,51,.97),rgba(13,24,41,.97));border:1px solid var(--line);border-radius:18px;padding:17px;min-width:0}
-.span-3{grid-column:span 3}.span-4{grid-column:span 4}.span-5{grid-column:span 5}.span-6{grid-column:span 6}.span-7{grid-column:span 7}.span-8{grid-column:span 8}.span-12{grid-column:span 12}
-.kicker{font-size:11px;text-transform:uppercase;letter-spacing:1.2px;color:var(--muted);margin-bottom:9px}.big{font-size:30px;font-weight:800;letter-spacing:-1px}.muted{color:var(--muted)}.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.controls{display:flex;gap:9px;flex-wrap:wrap}
-select,input{background:#091525;color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:11px 12px;min-width:0;outline:none}input{width:100%}select:focus,input:focus{border-color:var(--cyan)}
-button{border:0;border-radius:11px;padding:11px 15px;background:var(--cyan);color:#06111d;font-weight:750;cursor:pointer}button.secondary{background:#20324b;color:var(--txt);border:1px solid var(--line)}button.danger{background:#542337;color:#ffdce3;border:1px solid #884158}button:disabled{opacity:.45;cursor:not-allowed}
-.metric{font-size:12px;color:var(--muted);margin-top:3px}.digit{font-size:54px;font-weight:900;color:var(--cyan);line-height:1.1}.digits{display:grid;grid-template-columns:repeat(10,1fr);gap:6px;margin-top:12px}.dcell{background:#091525;border:1px solid var(--line);border-radius:9px;padding:8px 2px;text-align:center}.dcell b{display:block;font-size:16px}.dcell small{font-size:10px;color:var(--muted)}
-.bar{height:5px;background:#26364d;border-radius:9px;overflow:hidden;margin-top:5px}.bar i{display:block;height:100%;background:linear-gradient(90deg,#31c7d8,#5c8cff)}
-.signal{font-size:25px;font-weight:850;margin:3px 0 8px}.tag{font-size:11px;border:1px solid var(--line);border-radius:999px;padding:5px 8px;color:var(--muted)}
-.note{background:#0a1728;border:1px solid #29405d;border-radius:12px;padding:12px;color:#b9c9df;font-size:12px}
-label{font-size:12px;color:var(--muted);display:block;margin:10px 0 6px}.fieldgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-table{width:100%;border-collapse:collapse;font-size:12px}th,td{text-align:left;padding:9px 6px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-weight:600}
-.warn{color:var(--amber)}.good{color:var(--green)}.bad{color:var(--red)}
-@media(max-width:800px){.span-3,.span-4,.span-5,.span-6,.span-7,.span-8{grid-column:span 12}.wrap{padding:14px}.big{font-size:26px}.digits{gap:3px}.dcell{padding:7px 1px}}
-</style>
-</head>
-<body>
-<div class="wrap">
-<header class="top">
- <div class="brand"><div class="logo">DA</div><div><h1>DERIV DIGIT AI</h1><div class="sub">Analyse des derniers chiffres · Tableau de bord responsive</div></div></div>
- <div class="status"><span class="dot" id="dot"></span><span id="connText">Déconnecté</span></div>
-</header>
-<div class="grid">
- <section class="card span-8">
-  <div class="row"><div><div class="kicker">Marché surveillé</div><div class="big" id="marketName">Volatility 15 (1s)</div><div class="metric" id="symbolText">1HZ15V</div></div>
-   <div class="controls"><select id="market"><option value="1HZ15V">Volatility 15 (1s)</option><option value="1HZ10V">Volatility 10 (1s)</option><option value="R_10">Volatility 10</option></select><button id="connectBtn">Connecter</button><button id="disconnectBtn" class="secondary" disabled>Déconnecter</button></div>
-  </div>
-  <div class="row" style="margin-top:24px;align-items:end"><div><div class="kicker">Dernier prix reçu</div><div class="big" id="price">—</div><div class="metric">Dernier chiffre : <b id="lastDigit" style="color:var(--cyan)">—</b></div></div><div style="text-align:right"><div class="kicker">Ticks reçus</div><div class="big" id="tickCount">0</div><div class="metric" id="lastTime">En attente du flux</div></div></div>
- </section>
- <section class="card span-4">
-  <div class="kicker">Configuration</div>
-  <div class="fieldgrid"><div><label>Mise souhaitée (USD)</label><input id="stake" type="number" min="0.35" step="0.01" value="0.35"></div><div><label>Échantillon</label><select id="sample"><option>50</option><option selected>100</option><option>250</option><option>500</option></select></div><div><label>Durée (ticks)</label><select id="duration"><option>1</option><option selected>2</option><option>3</option><option>5</option></select></div><div><label>Seuil Over/Under</label><select id="barrier"><option>4</option><option>5</option><option selected>6</option><option>7</option></select></div></div>
- </section>
- <section class="card span-5">
-  <div class="kicker">Signal dominant</div><div class="signal" id="signal">En attente des ticks</div><div class="muted" id="signalReason">Connecte le flux pour commencer l'analyse.</div>
-  <div class="row" style="margin-top:18px"><span class="tag" id="confidence">Confiance : —</span><span class="tag" id="sampleInfo">0 observations</span></div>
-  <div class="note" style="margin-top:14px">Les fréquences historiques décrivent uniquement l'échantillon observé. Elles ne prédisent pas le prochain chiffre et ne démontrent aucun avantage statistique.</div>
- </section>
- <section class="card span-7">
-  <div class="row"><div><div class="kicker">Distribution des chiffres</div><div class="muted">Fréquence observée de 0 à 9</div></div><span class="tag" id="sampleLabel">0 / 100</span></div>
-  <div class="digits" id="digitGrid"></div>
- </section>
- <section class="card span-6">
-  <div class="kicker">Mode de fonctionnement</div>
-  <div class="fieldgrid"><div><label>Mode</label><select id="mode"><option value="signal">Signal manuel</option><option value="auto">Automatique (analyse)</option></select></div><div><label>Contrôle</label><select id="contract"><option value="auto">Sélection automatique</option><option value="matches">Matches</option><option value="differs">Differs</option><option value="over">Over</option><option value="under">Under</option><option value="even">Even</option><option value="odd">Odd</option></select></div></div>
-  <div class="row" style="margin-top:15px"><div><b id="modeTitle">Mode signal manuel</b><div class="metric" id="modeDesc">Analyse active, aucune transaction envoyée.</div></div><button class="secondary" id="armBtn">Armer l'analyse auto</button></div>
-  <div class="note" style="margin-top:13px"><b class="warn">Trading réel désactivé dans cette version.</b> L'exécution automatique exige une authentification OAuth sécurisée et un backend serveur. Ne place pas de jeton RÉEL dans cette page. Utilise uniquement un token DÉMO.</div>
- </section>
- <section class="card span-6">
-  <div class="kicker">Connexion API — Compte Démo</div>
-  <label>App ID Deriv (chiffres uniquement)</label><input id="appId" inputmode="numeric" placeholder="1089" value="1089">
-  <label>Token API Démo (optionnel, pour voir ton compte démo)</label><input id="apiToken" type="password" placeholder="Colle ici ton token DÉMO uniquement" autocomplete="off">
-  <div class="metric" style="margin:8px 0 12px" id="accountInfo">Sans token : flux public seulement. Avec token démo : ton compte démo sera reconnu.</div>
-  <div class="row"><span class="tag">Flux public · ticks</span><span class="tag" id="apiState">Non connecté</span></div>
-  <button id="clearTokenBtn" class="secondary" style="margin-top:10px;width:100%">Effacer mon Token Démo de ce téléphone</button>
- </section>
- <section class="card span-12">
-  <div class="row"><div><div class="kicker">Historique des signaux</div><div class="muted">Les dernières analyses calculées localement</div></div><button class="secondary" id="clearBtn">Effacer</button></div>
-  <div style="overflow:auto;margin-top:12px"><table><thead><tr><th>Heure</th><th>Marché</th><th>Contrat observé</th><th>Observation</th><th>Échantillon</th></tr></thead><tbody id="history"><tr><td colspan="5" class="muted">Aucun signal pour le moment.</td></tr></tbody></table></div>
- </section>
- <section class="card span-12"><div class="note"><b>Risque :</b> les contrats digitaux comportent un risque élevé de perte rapide. Commence en mode observation/démo. La mise de 0,35 USD est un paramètre indicatif, pas une recommandation de mise.</div></section>
-</div>
-</div>
+:root{--bg:#0b1220;--p:#121d30;--p2:#18263d;--l:#263750;--t:#edf4ff;--m:#9aabc3;--g:#28d6a0;--r:#ff657a;--b:#69a8ff}*{box-sizing:border-box}body{margin:0;background:linear-gradient(150deg,#0b1220,#101a2b,#0b1220);color:var(--t);font:15px system-ui,sans-serif}.app{max-width:1050px;margin:auto;padding:16px 12px 35px}.top,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.top,.between{justify-content:space-between}.brand{display:flex;gap:10px;align-items:center}.logo{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,#32ddb0,#3e8dff);display:grid;place-items:center;color:#061321;font-weight:900;font-size:20px}.brand h1{font-size:19px;margin:0}.brand p,.muted,.footer{color:var(--m)}.brand p{margin:2px 0;font-size:12px}.pill,.tag{border:1px solid var(--l);border-radius:999px;padding:6px 10px;font-size:12px;color:var(--m)}.grid{display:grid;grid-template-columns:1.2fr .8fr;gap:13px}.card{background:var(--p);border:1px solid var(--l);border-radius:17px;padding:15px;margin-top:13px}.card h2{font-size:15px;margin:0 0 12px}.market{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.market button{background:var(--p2);color:var(--t);border:1px solid var(--l);padding:10px 4px}.market button.active{border-color:var(--g);color:var(--g)}button{border:0;border-radius:10px;padding:11px 13px;font-weight:700;cursor:pointer;background:var(--b);color:#071321}button:disabled{opacity:.4}.big{font-size:29px;font-weight:800}.small{font-size:12px}.status{font-size:12px;color:var(--m)}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#77859a}.dot.on{background:var(--g)}.digits{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin-top:10px}.digit,.stat{background:var(--p2);border-radius:9px;padding:8px 2px;text-align:center}.digit b{display:block}.digit span,.stat span{font-size:10px;color:var(--m)}.bar{height:5px;background:var(--l);border-radius:6px;overflow:hidden;margin-top:5px}.bar i{display:block;height:100%;background:linear-gradient(90deg,#4f9cff,#29d6a0)}.signal{background:#0e1929;border:1px solid var(--l);border-radius:13px;padding:13px}.signal .type{font-size:22px;font-weight:800;margin:7px 0}.good{color:#65f0c2}.warn{color:#ffd17b}.notice{background:#2d2517;color:#ffdc9a;border:1px solid #6a5129;border-radius:11px;padding:10px;font-size:12px;line-height:1.5}.field{display:flex;flex-direction:column;gap:5px;flex:1;min-width:120px;margin-top:9px}.field label{font-size:12px;color:var(--m)}input,select{width:100%;background:#0b1524;color:var(--t);border:1px solid var(--l);border-radius:9px;padding:10px}.mode{display:grid;grid-template-columns:1fr 1fr;gap:7px}.mode button,.ghost{background:#22334b;color:var(--t);border:1px solid var(--l)}.mode button.active{background:#123b35;color:#6af0c5;border-color:#248d73}.green{background:var(--g)}.red{background:var(--r)}.full{width:100%;margin-top:9px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.stat{text-align:left;padding:9px}.stat b{display:block;font-size:18px}.log{max-height:170px;overflow:auto;font-size:12px;color:var(--m);line-height:1.6}.log div{border-bottom:1px solid var(--l);padding:5px 0}.footer{font-size:11px;line-height:1.5;margin-top:10px}.hidden{display:none!important}@media(max-width:720px){.grid{grid-template-columns:1fr}.card{padding:13px}.digits{gap:3px}.digit{padding:6px 0}.digit b{font-size:14px}}
+</style></head><body><main class="app">
+<header class="top"><div class="brand"><div class="logo">D</div><div><h1>DERIV DIGIT AI</h1><p>Analyse des chiffres · Trading assisté</p></div></div><div class="pill" id="connPill">● Hors ligne</div></header>
+<section class="card"><div class="row between"><h2>Marché sélectionné</h2><span class="status"><i class="dot" id="liveDot"></i> <span id="liveText">Flux non connecté</span></span></div><div class="market"><button class="active" data-symbol="1HZ15V">Volatility 15 (1s)<br><small>1HZ15V</small></button><button data-symbol="1HZ10V">Volatility 10 (1s)<br><small>1HZ10V</small></button><button data-symbol="R_10">Volatility 10<br><small>R_10</small></button></div><div class="row between" style="margin-top:13px"><div><div class="muted small">Dernier prix</div><div class="big" id="lastPrice">—</div></div><div><div class="muted small">Dernier chiffre</div><div class="big" id="lastDigit">—</div></div><div><div class="muted small">Ticks</div><div class="big" id="tickCount">0</div></div></div><div class="digits" id="digitStats"></div><div class="footer">Fréquences observées sur les ticks reçus ; elles ne prédisent pas le prochain chiffre.</div></section>
+<div class="grid"><div>
+<section class="card"><div class="row between"><h2>Analyse automatique</h2><span class="tag" id="sampleTag">Échantillon insuffisant</span></div><div class="signal"><div class="row between"><span class="muted small">Signal calculé</span><b class="tag warn" id="quality">En attente</b></div><div class="type" id="signalType">Aucun signal</div><div class="muted small" id="signalReason">Connecte le flux public pour commencer.</div><div class="row between small" style="margin-top:10px"><span>Prédiction / barrière</span><b id="signalBarrier">—</b></div></div><h2 style="margin-top:15px">Répartition 0–9</h2><div id="freqList"></div><div class="notice" style="margin-top:12px">Un chiffre rare n'est pas « dû » à sortir. L'application peut s'abstenir si les statistiques ne distinguent pas clairement les contrats. Aucun signal ne garantit un gain.</div></section>
+<section class="card"><div class="row between"><h2>Historique des opérations</h2><button class="ghost" id="clearLog">Effacer</button></div><div class="stats"><div class="stat"><b id="nTrades">0</b><span>Contrats</span></div><div class="stat"><b id="nWins">0</b><span>Gagnants</span></div><div class="stat"><b id="pnl">$0.00</b><span>Résultat net</span></div></div><h2 style="margin-top:15px">Réussite par contrat (historique enregistré)</h2><div style="overflow:auto"><table style="width:100%;font-size:12px;text-align:right;border-collapse:collapse"><thead><tr><th style="text-align:left">Contrat</th><th>Trades</th><th>Gagnés</th><th>Réussite</th><th>Théorie</th><th>Seuil</th><th>Net USD</th></tr></thead><tbody id="perType"></tbody></table></div><button class="green full" id="exportCsv">Exporter en CSV</button><div class="log" id="tradeLog">Aucune opération.</div></section>
+</div><div>
+<section class="card"><h2>Mode de fonctionnement</h2><div class="mode"><button class="active" id="manualMode">Mode Signal</button><button id="autoMode">Automatique</button></div><div class="row"><div class="field"><label>Mise (USD)</label><input id="stake" type="number" min=".35" step=".01" value=".35"></div><div class="field"><label>Durée</label><select id="duration"><option value="1">1 tick</option><option value="2">2 ticks</option><option value="3">3 ticks</option></select></div></div><div class="row"><div class="field"><label>Seuil Over / Under</label><select id="threshold"><option value="4">4</option><option value="5" selected>5</option><option value="6">6</option></select></div><div class="field"><label>Échantillon</label><select id="window"><option>50</option><option selected>100</option><option>200</option></select></div></div><div class="row"><div class="field"><label>Perte max. session (USD)</label><input id="maxLoss" type="number" value="2" min=".35" step=".05"></div><div class="field"><label>Pertes d'affilée max.</label><input id="maxStreak" type="number" value="2" min="1" max="20"></div><div class="field"><label>Max contrats</label><input id="maxTrades" type="number" value="10" min="1" max="100"></div></div><div class="notice" style="margin-top:11px">Automatique désactivé par défaut. Il respecte les limites configurées et nécessite une autorisation de trading.</div><button class="green full" id="armAuto">Activer l'automatique</button><div class="footer">Garde l'application ouverte et l'écran allumé. En arrière-plan ou écran verrouillé, le téléphone peut suspendre le bot.</div><button class="red full hidden" id="stopAuto">ARRÊT D'URGENCE</button></section>
+<section class="card"><h2>Connexion API Deriv</h2><div class="field"><label>App ID Deriv</label><input id="appId" placeholder="App ID" value="359nVzydDpI0h66y4aKR0"></div><div class="field"><label>Jeton PAT (scope trade) — compte démo</label><input id="apiToken" type="password" autocomplete="off" placeholder="Jeton API — jamais ton mot de passe"></div><div class="field"><label>ID compte démo (facultatif)</label><input id="accountId" placeholder="Détecté automatiquement"></div><div class="row"><button class="green" id="connect" style="flex:1">Connecter</button><button class="ghost" id="disconnect" style="flex:1" disabled>Déconnecter</button></div><div class="row between small"><span class="muted">État API</span><b id="apiState">Non connecté</b></div><div class="footer">Le jeton reste en mémoire de page et n'est pas enregistré. Pour une application publiée, OAuth 2.0 avec backend sécurisé est préférable.</div></section>
+<section class="card"><h2>Exécution</h2><div class="row between small"><span class="muted">Contrat</span><b id="orderType">—</b></div><div class="row between small"><span class="muted">Barrière</span><b id="orderBarrier">—</b></div><button class="green full" id="manualBuy" disabled>Confirmer et acheter</button><div class="muted small" id="executionHint" style="margin-top:8px">Attends au moins 30 ticks pour analyser.</div></section>
+</div></div><footer class="footer">Prototype navigateur DERIV DIGIT AI. Les contrats digitaux sont risqués. Teste d'abord sur compte démo ; aucun taux de réussite n'est garanti.</footer></main>
 <script>
-(() => {
- const $=id=>document.getElementById(id);
- let ws=null, ticks=[], count=0, armed=false, precision=2, currentSymbol='1HZ15V', lastSignal='', endpointIndex=0, gotTick=false, manualDisconnect=false, authorized=false;
- const names={'1HZ15V':'Volatility 15 (1s)','1HZ10V':'Volatility 10 (1s)','R_10':'Volatility 10'};
- // Restaure App ID + Token sauvegardés sur ce téléphone uniquement
- try{ if(localStorage.getItem('deriv_app_id')) $('appId').value=localStorage.getItem('deriv_app_id'); if(localStorage.getItem('deriv_demo_token')) $('apiToken').value=localStorage.getItem('deriv_demo_token'); }catch(e){}
- function setStatus(on,msg){$('dot').style.background=on?'var(--green)':'var(--red)';$('connText').textContent=msg;$('apiState').textContent=on?(authorized?'Démo connectée':'Flux actif'):'Non connecté';$('connectBtn').disabled=on;$('disconnectBtn').disabled=!on}
- function getDigit(quote){let s=Number(quote).toFixed(precision);let digits=s.replace('.','');return Number(digits.slice(-1))}
- function addTick(q,p){precision=p??2;let d=getDigit(q);ticks.push({d,quote:q});let max=Number($('sample').value);if(ticks.length>max)ticks.shift();count++;$('price').textContent=Number(q).toFixed(precision);$('lastDigit').textContent=d;$('tickCount').textContent=count;$('lastTime').textContent=new Date().toLocaleTimeString('fr-FR');calculate()}
- function renderDigits(){let freq=Array(10).fill(0);ticks.forEach(t=>freq[t.d]++);let max=Math.max(1,...freq);$('digitGrid').innerHTML=freq.map((n,i)=>`<div class="dcell"><b>${i}</b><small>${ticks.length?(n/ticks.length*100).toFixed(1):'0.0'}%</small><div class="bar"><i style="width:${n/max*100}%"></i></div></div>`).join('');$('sampleLabel').textContent=`${ticks.length} / ${$('sample').value}`;$('sampleInfo').textContent=`${ticks.length} observations`}
- function calculate(){renderDigits();if(ticks.length<20){$('signal').textContent='Collecte en cours';$('signalReason').textContent=`${ticks.length}/20 ticks minimum pour afficher une analyse.`;$('confidence').textContent='Confiance : —';return}
-  let freq=Array(10).fill(0);ticks.forEach(t=>freq[t.d]++);let total=ticks.length, ranked=freq.map((n,d)=>({d,n,p:n/total})).sort((a,b)=>a.p-b.p);
-  let rare=ranked[0], common=ranked[9], threshold=Number($('barrier').value);
-  let candidates=[
-   {type:'DIFFERS',desc:`Differs ${common.d}`,score:1-common.p,why:`Le chiffre ${common.d} est le plus fréquent dans l'échantillon.`},
-   {type:'MATCHES',desc:`Matches ${rare.d}`,score:rare.p,why:`Le chiffre ${rare.d} est le moins fréquent dans l'échantillon.`},
-   {type:'OVER',desc:`Over ${threshold}`,score:freq.slice(threshold+1).reduce((a,b)=>a+b,0)/total,why:`Fréquence observée des chiffres supérieurs à ${threshold}.`},
-   {type:'UNDER',desc:`Under ${threshold}`,score:freq.slice(0,threshold).reduce((a,b)=>a+b,0)/total,why:`Fréquence observée des chiffres inférieurs à ${threshold}.`},
-   {type:'EVEN',desc:'Even',score:freq.filter((n,d)=>d%2===0).reduce((a,b)=>a+b,0)/total,why:'Fréquence observée des chiffres pairs.'},
-   {type:'ODD',desc:'Odd',score:freq.filter((n,d)=>d%2===1).reduce((a,b)=>a+b,0)/total,why:'Fréquence observée des chiffres impairs.'}
-  ];
-  let selected=$('contract').value;let c=selected==='auto'?candidates.sort((a,b)=>b.score-a.score)[0]:candidates.find(x=>x.type.toLowerCase()===selected)||candidates[0];
-  $('signal').textContent=c.desc;$('signalReason').textContent=`${c.why} Score descriptif : ${(c.score*100).toFixed(1)}%.`;
-  $('confidence').textContent=`Fréquence : ${(c.score*100).toFixed(1)}%`;
-  if(c.desc!==lastSignal){lastSignal=c.desc;addHistory(c.desc,`${(c.score*100).toFixed(1)}%`)}
- }
- function addHistory(contract,score){let body=$('history');if(body.children.length===1&&body.children[0].children.length===1)body.innerHTML='';let tr=document.createElement('tr');[new Date().toLocaleTimeString('fr-FR'),names[currentSymbol],contract,score,`${ticks.length} ticks`].forEach(v=>{let td=document.createElement('td');td.textContent=v;tr.appendChild(td)});body.prepend(tr);while(body.children.length>12)body.lastChild.remove()}
- function disconnect(){manualDisconnect=true;authorized=false;if(ws){try{ws.close()}catch(e){}ws=null}setStatus(false,'Déconnecté');$('accountInfo').textContent='Déconnecté.'}
- function startTicks(){ws.send(JSON.stringify({ticks:currentSymbol,subscribe:1}));ws.send(JSON.stringify({ticks_history:currentSymbol,count:Number($('sample').value),end:'latest',style:'ticks'}))}
- function tryEndpoint(){
-  let appId=($('appId').value.trim()||'1089').replace(/[^0-9]/g,'')||'1089';
-  $('appId').value=appId;
-  try{localStorage.setItem('deriv_app_id',appId);let tok=$('apiToken').value.trim();if(tok)localStorage.setItem('deriv_demo_token',tok);}catch(e){}
-  let endpoints=[`wss://ws.derivws.com/websockets/v3?app_id=${appId}`,`wss://ws.binaryws.com/websockets/v3?app_id=${appId}`,`wss://api.derivws.com/websockets/v3?app_id=${appId}`];
-  if(endpointIndex>=endpoints.length){$('signalReason').textContent='Tous les serveurs Deriv ont échoué. Vérifie ta connexion internet.';setStatus(false,'Déconnecté');return}
-  let url=endpoints[endpointIndex];
-  $('signalReason').textContent=`Connexion au serveur ${endpointIndex+1}/3...`;
-  try{
-   ws=new WebSocket(url);
-   ws.onopen=()=>{
-    let token=$('apiToken').value.trim();
-    if(token){
-      $('signalReason').textContent='Vérification de ton compte démo...';
-      ws.send(JSON.stringify({authorize:token}));
-    } else {
-      setStatus(true,'Connecté · flux ticks');$('signalReason').textContent='Connecté en flux public (sans compte démo).';startTicks();
-    }
-   };
-   ws.onmessage=ev=>{
-    let m;try{m=JSON.parse(ev.data)}catch(e){return}
-    if(m.error){
-      // Si le token est mauvais, on continue quand même en flux public pour ne pas bloquer
-      if(m.error.code==='InvalidToken'){
-        $('accountInfo').textContent='❌ Token invalide. Vérifie ton token DÉMO dans Deriv > API Token.';
-        $('signalReason').textContent='Token démo invalide. Connexion en flux public...';
-        authorized=false;setStatus(true,'Connecté · flux ticks');startTicks();return;
-      }
-      $('signalReason').textContent='Deriv : '+m.error.message;try{ws.close()}catch(e){}return;
-    }
-    if(m.msg_type==='authorize'){
-      authorized=true;
-      let acc=m.authorize;
-      let isDemo = acc.is_virtual ? 'DÉMO' : 'RÉEL ⚠️';
-      let bal = acc.balance!==undefined ? `Solde : ${acc.balance} ${acc.currency}` : '';
-      $('accountInfo').textContent=`✅ Compte ${isDemo} reconnu : ${acc.loginid} — ${bal}`;
-      $('signalReason').textContent=`Compte ${isDemo} reconnu. Réception des ticks...`;
-      setStatus(true,`Connecté · ${isDemo} · ${acc.loginid}`);
-      if(acc.is_virtual===0){$('accountInfo').textContent+=' — Tu es sur un compte RÉEL, déconnecte et mets un token DÉMO !'}
-      startTicks();
-      return;
-    }
-    if(m.msg_type==='tick'){gotTick=true;addTick(m.tick.quote,m.tick.pip_size)}
-    if(m.msg_type==='history'&&m.history&&m.history.prices){m.history.prices.forEach(q=>addTick(q,2))}
-   };
-   ws.onerror=()=>{if(!gotTick&&!authorized){endpointIndex++;try{ws.close()}catch(e){}setTimeout(tryEndpoint,500)}};
-   ws.onclose=()=>{if(manualDisconnect){setStatus(false,'Déconnecté');return}if(!gotTick&&!authorized&&endpointIndex<2){endpointIndex++;setTimeout(tryEndpoint,500)}else if(!gotTick&&!authorized){$('signalReason').textContent='Connexion fermée par Deriv. Réessaie.';setStatus(false,'Déconnecté')}else{setStatus(false,'Déconnecté')}};
-  }catch(e){endpointIndex++;setTimeout(tryEndpoint,500)}
- }
- function connect(){
-  manualDisconnect=false;gotTick=false;authorized=false;endpointIndex=0;
-  let appIdRaw=$('appId').value.trim();
-  if(appIdRaw && !/^\d+$/.test(appIdRaw)){alert("Ton App ID doit être que des chiffres !\n\nExemple : 1089\n\nLa valeur 359nVzyd... que tu avais mise, ce n'était pas un App ID, c'était un Token. Mets ton App ID chiffres ici, et ton Token dans le champ Token Démo en dessous.");return}
-  if(ws){try{ws.close()}catch(e){}ws=null}
-  currentSymbol=$('market').value;$('marketName').textContent=names[currentSymbol];$('symbolText').textContent=currentSymbol;ticks=[];count=0;lastSignal='';$('tickCount').textContent='0';$('price').textContent='—';$('lastDigit').textContent='—';calculate();
-  tryEndpoint();
- }
- $('connectBtn').onclick=connect;$('disconnectBtn').onclick=disconnect;
- $('clearTokenBtn').onclick=()=>{try{localStorage.removeItem('deriv_demo_token');}catch(e){}$('apiToken').value='';$('accountInfo').textContent='Token effacé de ce téléphone. Mets un nouveau token démo si tu veux.'};
- $('market').onchange=()=>{if(ws&&!manualDisconnect)connect();else{$('marketName').textContent=names[$('market').value];$('symbolText').textContent=$('market').value}};
- $('sample').onchange=()=>{let n=Number($('sample').value);ticks=ticks.slice(-n);calculate()};
- $('barrier').onchange=calculate;$('contract').onchange=()=>{lastSignal='';calculate()};
- $('mode').onchange=()=>{$('modeTitle').textContent=$('mode').value==='auto'?'Mode automatique · analyse':'Mode signal manuel';$('modeDesc').textContent=$('mode').value==='auto'?'Analyse automatique des ticks, sans achat réel.':'Analyse active, aucune transaction envoyée.'};
- $('armBtn').onclick=()=>{armed=!armed;$('armBtn').textContent=armed?'Désarmer':'Armer l’analyse auto';$('armBtn').className=armed?'danger':'secondary';$('mode').value=armed?'auto':'signal';$('mode').dispatchEvent(new Event('change'));};
- $('clearBtn').onclick=()=>{$('history').innerHTML='<tr><td colspan="5" class="muted">Historique effacé.</td></tr>'};
- window.addEventListener('beforeunload',disconnect);
-})();
-</script>
-</body>
-</html>
+(()=>{'use strict';const $=x=>document.getElementById(x);let meta=null,resume=false,retries=0,lock=null,records=load(),ws=null,ping=null,streak=0,contract=null,seq=0,pending=new Map(),symbol='1HZ15V',pip=2,ticks=[],token='',authorized=false,mode='manual',armed=false,buying=false,lastAuto=null,signal=null,session={trades:0,wins:0,pnl:0};
+function load(){try{let r=JSON.parse(localStorage.getItem('dda_trades'));return Array.isArray(r)?r:[]}catch{return []}}
+function save(){try{localStorage.setItem('dda_trades',JSON.stringify(records))}catch{log('Stockage plein ou bloqué : exporte le CSV.')}}
+function table(){let g={};records.forEach(r=>{let k=r.label+(/OVER|UNDER/.test(r.label)?' '+r.barrier:''),x=g[k]||(g[k]={n:0,w:0,net:0,th:0,be:0});x.n++;x.w+=r.profit>0;x.net+=r.profit;x.th+=r.theory;x.be+=r.stake/r.payout});$('perType').innerHTML=Object.entries(g).map(([k,x])=>`<tr><td style="text-align:left;padding:5px 0">${k.replace(/[^A-Z0-9 ]/g,'')}</td><td>${x.n}</td><td>${x.w}</td><td>${(100*x.w/x.n).toFixed(1)}%</td><td>${(100*x.th/x.n).toFixed(0)}%</td><td>${(100*x.be/x.n).toFixed(1)}%</td><td>${x.net.toFixed(2)}</td></tr>`).join('')||'<tr><td colspan="7" style="text-align:left">Aucun contrat enregistré.</td></tr>'}
+function exportCsv(){if(!records.length){alert('Aucun contrat à exporter.');return}let h=['date_utc','marche','contrat','barriere','duree_ticks','mise','paiement','profit','id_contrat'],rows=records.map(r=>[r.date,r.market,r.label,r.barrier??'',r.dur,r.stake,r.payout,r.profit,r.id].join(';')),a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+[h.join(';'),...rows].join('\r\n')],{type:'text/csv;charset=utf-8'}));a.download='deriv_trades_'+new Date().toISOString().slice(0,10)+'.csv';document.body.append(a);a.click();a.remove()}
+async function wake(){try{if(armed&&!lock&&document.visibilityState==='visible'&&navigator.wakeLock){lock=await navigator.wakeLock.request('screen');lock.onrelease=()=>{lock=null};if(!armed)lock.release()}}catch{log('Impossible de garder l’écran allumé.')}}
+function arm(){armed=true;$('armAuto').classList.add('hidden');$('stopAuto').classList.remove('hidden');wake()}
+function log(s){let e=$('tradeLog');if(e.textContent.includes('Aucune opération'))e.textContent='';let d=document.createElement('div');d.textContent=new Date().toLocaleTimeString()+' · '+s;e.prepend(d)}
+function status(ok,s){$('liveDot').classList.toggle('on',ok);$('liveText').textContent=s;$('connPill').textContent=ok?'● Connecté':'● Hors ligne'}
+function send(o){if(!ws||ws.readyState!==1)return Promise.reject(Error('WebSocket non connecté'));let id=++seq;o.req_id=id;return new Promise((res,rej)=>{let t=setTimeout(()=>{pending.delete(id);rej(Error('Délai API dépassé'))},12000);pending.set(id,{res:v=>{clearTimeout(t);res(v)},rej:e=>{clearTimeout(t);rej(e)}});ws.send(JSON.stringify(o))})}
+function digit(price){return Number(Number(price).toFixed(pip).slice(-1))}
+function addTick(price,epoch){if(ticks.length&&epoch<=ticks[ticks.length-1].epoch)return false;ticks.push({price:Number(price),d:digit(price),epoch});if(ticks.length>500)ticks.shift();return true}
+function showLast(){let x=ticks[ticks.length-1];$('lastPrice').textContent=x?x.price.toFixed(pip):'—';$('lastDigit').textContent=x?x.d:'—';$('tickCount').textContent=ticks.length}
+async function subscribe(){let sym=symbol,h=await send({ticks_history:sym,count:200,end:'latest',style:'ticks',subscribe:1});if(sym!==symbol)return;if(Number.isInteger(h.pip_size))pip=h.pip_size;else pip=sym==='R_10'?3:2;ticks=[];(h.history?.prices||[]).forEach((p,i)=>addTick(p,h.history.times[i]));showLast();render()}
+function onTick(t){if(t.symbol!==symbol||!ticks.length)return;if(Number.isInteger(t.pip_size))pip=t.pip_size;if(addTick(t.quote,t.epoch)){showLast();render();autoCheck()}}
+function sample(){let a=ticks.slice(-Number($('window').value)),c=Array(10).fill(0);a.forEach(x=>c[x.d]++);return {a,c,f:c.map(x=>a.length?x/a.length:0)}}
+function analyse(){let s=sample(),n=s.a.length,th=Number($('threshold').value),need=Number($('window').value);if(n<need)return {reason:`Collecte : ${n}/${need} ticks.`,quality:'En attente'};let cand=[];function add(type,label,barrier,k,p){if(p<=0||p>=1)return;let f=k/n,z=(f-p)/Math.sqrt(p*(1-p)/n);cand.push({type,label,barrier,z,reason:`${label} : observé ${(100*f).toFixed(1)} % contre ${(100*p).toFixed(0)} % théorique (écart ${z.toFixed(1)} σ).`})}s.c.forEach((k,d)=>{add('DIGITMATCH','MATCHES',String(d),k,.1);add('DIGITDIFF','DIFFERS',String(d),n-k,.9)});let sum=f=>s.c.reduce((t,k,d)=>t+(f(d)?k:0),0);add('DIGITOVER','OVER',String(th),sum(d=>d>th),(9-th)/10);add('DIGITUNDER','UNDER',String(th),sum(d=>d<th),th/10);add('DIGITEVEN','PAIR',null,sum(d=>d%2===0),.5);add('DIGITODD','IMPAIR',null,sum(d=>d%2===1),.5);cand.sort((a,b)=>b.z-a.z);if(!cand.length||cand[0].z<2.5)return {reason:'Aucun écart assez net : abstention.',quality:'Abstention'};return {...cand[0],quality:'Écart observé (non prédictif)'}}
+function render(){let s=sample();$('sampleTag').textContent=s.a.length+' ticks';$('digitStats').innerHTML='';$('freqList').innerHTML='';for(let d=0;d<10;d++){let p=s.f[d]*100;let el=document.createElement('div');el.className='digit';el.innerHTML=`<b>${d}</b><span>${p.toFixed(0)}%</span><div class="bar"><i style="width:${p}%"></i></div>`;$('digitStats').append(el);let row=document.createElement('div');row.className='row';row.style.margin='6px 0';row.innerHTML=`<b style="width:14px">${d}</b><div class="bar" style="flex:1"><i style="width:${p}%"></i></div><span class="small muted" style="width:70px;text-align:right">${s.a.length?s.c[d]+' · '+p.toFixed(1)+'%':'—'}</span>`;$('freqList').append(row)}signal=analyse();$('signalType').textContent=signal.label||'Aucun signal';$('signalReason').textContent=signal.reason;$('quality').textContent=signal.quality;$('quality').className='tag '+(signal.type?'good':'warn');$('signalBarrier').textContent=signal.barrier??'Sans barrière';$('orderType').textContent=signal.label||'—';$('orderBarrier').textContent=signal.barrier??'—';$('manualBuy').disabled=!authorized||!signal.type||buying;$('executionHint').textContent=!authorized?'Autorisation de trading nécessaire pour acheter.':!signal.type?'Attends un signal plus distinct.':'Vérifie puis confirme le contrat.'}
+async function demoUrl(app,tk){let base='https://api.derivws.com/trading/v1/options/accounts',headers={Authorization:'Bearer '+tk,'Deriv-App-ID':app};async function api(url,method){let r=await fetch(url,{method,headers}),j=await r.json().catch(()=>({}));if(!r.ok)throw Error(j.errors?.[0]?.message||'Erreur API '+r.status);return j}let id=$('accountId').value.trim();if(!id){let j=await api(base,'GET'),list=Array.isArray(j.data)?j.data:j.data?.accounts||[],d=list.find(x=>x.account_type==='demo');if(!d)throw Error('Compte démo introuvable : saisis son ID.');id=d.account_id||d.id}let j=await api(base+'/'+encodeURIComponent(id)+'/otp','POST'),url=j.data?.url;if(!url||!url.includes('/ws/demo'))throw Error('Refusé : seul un compte démo est autorisé.');return url}
+async function connect(auto){if(auto!==true){resume=false;retries=0}let app=$('appId').value.trim(),tk=$('apiToken').value.trim();if(tk&&!app){alert('Saisis ton App ID Deriv.');return}let keep=resume;disconnect(false);resume=keep;$('connect').disabled=true;status(false,'Connexion…');$('apiState').textContent='Connexion…';let url='wss://api.derivws.com/trading/v1/options/ws/public';try{if(tk)url=await demoUrl(app,tk)}catch(e){$('connect').disabled=false;status(false,'Échec');$('apiState').textContent=e.message;log(e.message);if(resume)retry();return}if(auto===true&&!resume){$('connect').disabled=false;return}let sock=ws=new WebSocket(url);sock.onopen=async()=>{if(sock!==ws)return;authorized=!!tk;status(true,'Connecté');$('disconnect').disabled=false;$('apiState').textContent=tk?'Compte démo autorisé':'Flux public uniquement';ping=setInterval(()=>send({ping:1}).catch(()=>{}),30000);try{await subscribe();if(contract)await watch();if(resume&&sock===ws){resume=false;retries=0;if(!limit()){arm();log('Reconnecté : automatique repris')}}}catch(e){log(e.message)}};sock.onmessage=e=>{if(sock!==ws)return;let m;try{m=JSON.parse(e.data)}catch{return}if(m.proposal_open_contract)settle(m.proposal_open_contract);let p=pending.get(m.req_id);if(p){pending.delete(m.req_id);m.error?p.rej(Error(m.error.message)):p.res(m);return}if(m.error){log(m.error.message);return}if(m.tick)onTick(m.tick)};sock.onerror=()=>{if(sock===ws)log('Erreur WebSocket')};sock.onclose=()=>{if(sock!==ws)return;let again=armed||resume;cleanup();status(false,'Déconnecté');$('apiState').textContent='Déconnecté';if(again)retry()}}
+function retry(){if(retries>=5){resume=false;log('Reconnexion abandonnée.');return}resume=true;retries++;setTimeout(()=>{if(resume){$('armAuto').classList.add('hidden');$('stopAuto').classList.remove('hidden')}});log('Connexion perdue : nouvel essai '+retries+'/5');setTimeout(()=>{if(resume)connect(true)},3000*retries)}
+function cleanup(){clearInterval(ping);pending.forEach(p=>p.rej(Error('Connexion fermée')));pending.clear();authorized=false;ticks=[];disarm();$('connect').disabled=false;$('disconnect').disabled=true;showLast();render()}
+function disconnect(clear=true){resume=false;let old=ws;ws=null;if(old)old.close();cleanup();if(clear){$('apiToken').value='';status(false,'Déconnecté');$('apiState').textContent='Non connecté'}}
+function watch(){return send({proposal_open_contract:1,contract_id:contract,subscribe:1})}
+function stats(){$('nTrades').textContent=session.trades;$('nWins').textContent=session.wins;$('pnl').textContent=(session.pnl<0?'−':'')+'$'+Math.abs(session.pnl).toFixed(2)}
+function settle(c){if(!c.is_sold||c.contract_id!==contract)return;contract=null;buying=false;let profit=Number(c.profit||0);if(meta){records.push({...meta,id:c.contract_id,profit});meta=null;save();table()}session.pnl+=profit;if(profit>0){session.wins++;streak=0}else streak++;stats();log(`Clôture · ${profit>=0?'+':''}${profit.toFixed(2)} USD`);if(armed&&limit())stop(limit());render()}
+function limit(){let stake=Number($('stake').value);if(session.pnl-stake< -Math.abs(Number($('maxLoss'
