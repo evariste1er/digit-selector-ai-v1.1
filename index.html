@@ -56,13 +56,15 @@ table{width:100%;border-collapse:collapse;font-size:12px}th,td{text-align:left;p
   <div class="kicker">Mode de fonctionnement</div>
   <div class="fieldgrid"><div><label>Mode</label><select id="mode"><option value="signal">Signal manuel</option><option value="auto">Automatique (analyse)</option></select></div><div><label>Contrôle</label><select id="contract"><option value="auto">Sélection automatique</option><option value="matches">Matches</option><option value="differs">Differs</option><option value="over">Over</option><option value="under">Under</option><option value="even">Even</option><option value="odd">Odd</option></select></div></div>
   <div class="row" style="margin-top:15px"><div><b id="modeTitle">Mode signal manuel</b><div class="metric" id="modeDesc">Analyse active, aucune transaction envoyée.</div></div><button class="secondary" id="armBtn">Armer l'analyse auto</button></div>
-  <div class="note" style="margin-top:13px"><b class="warn">Trading réel désactivé dans cette version.</b> L'exécution automatique exige une authentification OAuth sécurisée et un backend serveur. Ne place pas de jeton API dans cette page HTML.</div>
+  <div class="note" style="margin-top:13px"><b class="warn">Trading réel désactivé dans cette version.</b> L'exécution automatique exige une authentification OAuth sécurisée et un backend serveur. Ne place pas de jeton RÉEL dans cette page. Utilise uniquement un token DÉMO.</div>
  </section>
  <section class="card span-6">
-  <div class="kicker">Connexion API</div>
-  <label>App ID Deriv</label><input id="appId" inputmode="numeric" placeholder="Saisir l'App ID de ton application">
-  <div class="metric" style="margin:8px 0 12px">Cette page utilise l'App ID pour ouvrir le flux public de ticks. Aucun mot de passe ou jeton n'est demandé.</div>
+  <div class="kicker">Connexion API — Compte Démo</div>
+  <label>App ID Deriv (chiffres uniquement)</label><input id="appId" inputmode="numeric" placeholder="1089" value="1089">
+  <label>Token API Démo (optionnel, pour voir ton compte démo)</label><input id="apiToken" type="password" placeholder="Colle ici ton token DÉMO uniquement" autocomplete="off">
+  <div class="metric" style="margin:8px 0 12px" id="accountInfo">Sans token : flux public seulement. Avec token démo : ton compte démo sera reconnu.</div>
   <div class="row"><span class="tag">Flux public · ticks</span><span class="tag" id="apiState">Non connecté</span></div>
+  <button id="clearTokenBtn" class="secondary" style="margin-top:10px;width:100%">Effacer mon Token Démo de ce téléphone</button>
  </section>
  <section class="card span-12">
   <div class="row"><div><div class="kicker">Historique des signaux</div><div class="muted">Les dernières analyses calculées localement</div></div><button class="secondary" id="clearBtn">Effacer</button></div>
@@ -74,10 +76,13 @@ table{width:100%;border-collapse:collapse;font-size:12px}th,td{text-align:left;p
 <script>
 (() => {
  const $=id=>document.getElementById(id);
- let ws=null, ticks=[], count=0, armed=false, precision=2, pip=0.01, currentSymbol='1HZ15V', lastSignal='';
+ let ws=null, ticks=[], count=0, armed=false, precision=2, currentSymbol='1HZ15V', lastSignal='', endpointIndex=0, gotTick=false, manualDisconnect=false, authorized=false;
  const names={'1HZ15V':'Volatility 15 (1s)','1HZ10V':'Volatility 10 (1s)','R_10':'Volatility 10'};
- function setStatus(on,msg){$('dot').style.background=on?'var(--green)':'var(--red)';$('connText').textContent=msg;$('apiState').textContent=on?'Flux actif':'Non connecté';$('connectBtn').disabled=on;$('disconnectBtn').disabled=!on}
+ // Restaure App ID + Token sauvegardés sur ce téléphone uniquement
+ try{ if(localStorage.getItem('deriv_app_id')) $('appId').value=localStorage.getItem('deriv_app_id'); if(localStorage.getItem('deriv_demo_token')) $('apiToken').value=localStorage.getItem('deriv_demo_token'); }catch(e){}
+ function setStatus(on,msg){$('dot').style.background=on?'var(--green)':'var(--red)';$('connText').textContent=msg;$('apiState').textContent=on?(authorized?'Démo connectée':'Flux actif'):'Non connecté';$('connectBtn').disabled=on;$('disconnectBtn').disabled=!on}
  function getDigit(quote){let s=Number(quote).toFixed(precision);let digits=s.replace('.','');return Number(digits.slice(-1))}
+ function addTick(q,p){precision=p??2;let d=getDigit(q);ticks.push({d,quote:q});let max=Number($('sample').value);if(ticks.length>max)ticks.shift();count++;$('price').textContent=Number(q).toFixed(precision);$('lastDigit').textContent=d;$('tickCount').textContent=count;$('lastTime').textContent=new Date().toLocaleTimeString('fr-FR');calculate()}
  function renderDigits(){let freq=Array(10).fill(0);ticks.forEach(t=>freq[t.d]++);let max=Math.max(1,...freq);$('digitGrid').innerHTML=freq.map((n,i)=>`<div class="dcell"><b>${i}</b><small>${ticks.length?(n/ticks.length*100).toFixed(1):'0.0'}%</small><div class="bar"><i style="width:${n/max*100}%"></i></div></div>`).join('');$('sampleLabel').textContent=`${ticks.length} / ${$('sample').value}`;$('sampleInfo').textContent=`${ticks.length} observations`}
  function calculate(){renderDigits();if(ticks.length<20){$('signal').textContent='Collecte en cours';$('signalReason').textContent=`${ticks.length}/20 ticks minimum pour afficher une analyse.`;$('confidence').textContent='Confiance : —';return}
   let freq=Array(10).fill(0);ticks.forEach(t=>freq[t.d]++);let total=ticks.length, ranked=freq.map((n,d)=>({d,n,p:n/total})).sort((a,b)=>a.p-b.p);
@@ -96,14 +101,68 @@ table{width:100%;border-collapse:collapse;font-size:12px}th,td{text-align:left;p
   if(c.desc!==lastSignal){lastSignal=c.desc;addHistory(c.desc,`${(c.score*100).toFixed(1)}%`)}
  }
  function addHistory(contract,score){let body=$('history');if(body.children.length===1&&body.children[0].children.length===1)body.innerHTML='';let tr=document.createElement('tr');[new Date().toLocaleTimeString('fr-FR'),names[currentSymbol],contract,score,`${ticks.length} ticks`].forEach(v=>{let td=document.createElement('td');td.textContent=v;tr.appendChild(td)});body.prepend(tr);while(body.children.length>12)body.lastChild.remove()}
- function disconnect(){if(ws){try{ws.close()}catch(e){}ws=null}setStatus(false,'Déconnecté')}
- function connect(){let appId=$('appId').value.trim();if(!appId){alert("Saisis l'App ID de ton application Deriv.");return}if(!/^[a-zA-Z0-9_-]+$/.test(appId)){alert("Format d'App ID non reconnu. Vérifie la valeur dans ton Developer Dashboard.");return}
-  disconnect();currentSymbol=$('market').value;$('marketName').textContent=names[currentSymbol];$('symbolText').textContent=currentSymbol;ticks=[];count=0;lastSignal='';$('tickCount').textContent='0';$('price').textContent='—';$('lastDigit').textContent='—';calculate();
-  try{ws=new WebSocket(`wss://ws.derivws.com/websockets/v3?app_id=${encodeURIComponent(appId)}`);ws.onopen=()=>{setStatus(true,'Connecté · flux ticks');ws.send(JSON.stringify({ticks:currentSymbol,subscribe:1}))};ws.onmessage=ev=>{let m=JSON.parse(ev.data);if(m.error){$('signalReason').textContent=m.error.message;disconnect();return}if(m.msg_type==='tick'){let q=m.tick.quote;let p=m.tick.pip_size??2;precision=p;pip=Math.pow(10,-p);let d=getDigit(q);ticks.push({d,quote:q});let max=Number($('sample').value);if(ticks.length>max)ticks.shift();count++;$('price').textContent=Number(q).toFixed(precision);$('lastDigit').textContent=d;$('tickCount').textContent=count;$('lastTime').textContent=new Date().toLocaleTimeString('fr-FR');calculate()}};ws.onerror=()=>{$('signalReason').textContent='Erreur de connexion. Vérifie l’App ID et réessaie.'};ws.onclose=()=>setStatus(false,'Déconnecté')}
-  catch(e){$('signalReason').textContent='Impossible d’ouvrir la connexion.';disconnect()}
+ function disconnect(){manualDisconnect=true;authorized=false;if(ws){try{ws.close()}catch(e){}ws=null}setStatus(false,'Déconnecté');$('accountInfo').textContent='Déconnecté.'}
+ function startTicks(){ws.send(JSON.stringify({ticks:currentSymbol,subscribe:1}));ws.send(JSON.stringify({ticks_history:currentSymbol,count:Number($('sample').value),end:'latest',style:'ticks'}))}
+ function tryEndpoint(){
+  let appId=($('appId').value.trim()||'1089').replace(/[^0-9]/g,'')||'1089';
+  $('appId').value=appId;
+  try{localStorage.setItem('deriv_app_id',appId);let tok=$('apiToken').value.trim();if(tok)localStorage.setItem('deriv_demo_token',tok);}catch(e){}
+  let endpoints=[`wss://ws.derivws.com/websockets/v3?app_id=${appId}`,`wss://ws.binaryws.com/websockets/v3?app_id=${appId}`,`wss://api.derivws.com/websockets/v3?app_id=${appId}`];
+  if(endpointIndex>=endpoints.length){$('signalReason').textContent='Tous les serveurs Deriv ont échoué. Vérifie ta connexion internet.';setStatus(false,'Déconnecté');return}
+  let url=endpoints[endpointIndex];
+  $('signalReason').textContent=`Connexion au serveur ${endpointIndex+1}/3...`;
+  try{
+   ws=new WebSocket(url);
+   ws.onopen=()=>{
+    let token=$('apiToken').value.trim();
+    if(token){
+      $('signalReason').textContent='Vérification de ton compte démo...';
+      ws.send(JSON.stringify({authorize:token}));
+    } else {
+      setStatus(true,'Connecté · flux ticks');$('signalReason').textContent='Connecté en flux public (sans compte démo).';startTicks();
+    }
+   };
+   ws.onmessage=ev=>{
+    let m;try{m=JSON.parse(ev.data)}catch(e){return}
+    if(m.error){
+      // Si le token est mauvais, on continue quand même en flux public pour ne pas bloquer
+      if(m.error.code==='InvalidToken'){
+        $('accountInfo').textContent='❌ Token invalide. Vérifie ton token DÉMO dans Deriv > API Token.';
+        $('signalReason').textContent='Token démo invalide. Connexion en flux public...';
+        authorized=false;setStatus(true,'Connecté · flux ticks');startTicks();return;
+      }
+      $('signalReason').textContent='Deriv : '+m.error.message;try{ws.close()}catch(e){}return;
+    }
+    if(m.msg_type==='authorize'){
+      authorized=true;
+      let acc=m.authorize;
+      let isDemo = acc.is_virtual ? 'DÉMO' : 'RÉEL ⚠️';
+      let bal = acc.balance!==undefined ? `Solde : ${acc.balance} ${acc.currency}` : '';
+      $('accountInfo').textContent=`✅ Compte ${isDemo} reconnu : ${acc.loginid} — ${bal}`;
+      $('signalReason').textContent=`Compte ${isDemo} reconnu. Réception des ticks...`;
+      setStatus(true,`Connecté · ${isDemo} · ${acc.loginid}`);
+      if(acc.is_virtual===0){$('accountInfo').textContent+=' — Tu es sur un compte RÉEL, déconnecte et mets un token DÉMO !'}
+      startTicks();
+      return;
+    }
+    if(m.msg_type==='tick'){gotTick=true;addTick(m.tick.quote,m.tick.pip_size)}
+    if(m.msg_type==='history'&&m.history&&m.history.prices){m.history.prices.forEach(q=>addTick(q,2))}
+   };
+   ws.onerror=()=>{if(!gotTick&&!authorized){endpointIndex++;try{ws.close()}catch(e){}setTimeout(tryEndpoint,500)}};
+   ws.onclose=()=>{if(manualDisconnect){setStatus(false,'Déconnecté');return}if(!gotTick&&!authorized&&endpointIndex<2){endpointIndex++;setTimeout(tryEndpoint,500)}else if(!gotTick&&!authorized){$('signalReason').textContent='Connexion fermée par Deriv. Réessaie.';setStatus(false,'Déconnecté')}else{setStatus(false,'Déconnecté')}};
+  }catch(e){endpointIndex++;setTimeout(tryEndpoint,500)}
+ }
+ function connect(){
+  manualDisconnect=false;gotTick=false;authorized=false;endpointIndex=0;
+  let appIdRaw=$('appId').value.trim();
+  if(appIdRaw && !/^\d+$/.test(appIdRaw)){alert("Ton App ID doit être que des chiffres !\n\nExemple : 1089\n\nLa valeur 359nVzyd... que tu avais mise, ce n'était pas un App ID, c'était un Token. Mets ton App ID chiffres ici, et ton Token dans le champ Token Démo en dessous.");return}
+  if(ws){try{ws.close()}catch(e){}ws=null}
+  currentSymbol=$('market').value;$('marketName').textContent=names[currentSymbol];$('symbolText').textContent=currentSymbol;ticks=[];count=0;lastSignal='';$('tickCount').textContent='0';$('price').textContent='—';$('lastDigit').textContent='—';calculate();
+  tryEndpoint();
  }
  $('connectBtn').onclick=connect;$('disconnectBtn').onclick=disconnect;
- $('market').onchange=()=>{if(ws)connect();else{$('marketName').textContent=names[$('market').value];$('symbolText').textContent=$('market').value}};
+ $('clearTokenBtn').onclick=()=>{try{localStorage.removeItem('deriv_demo_token');}catch(e){}$('apiToken').value='';$('accountInfo').textContent='Token effacé de ce téléphone. Mets un nouveau token démo si tu veux.'};
+ $('market').onchange=()=>{if(ws&&!manualDisconnect)connect();else{$('marketName').textContent=names[$('market').value];$('symbolText').textContent=$('market').value}};
  $('sample').onchange=()=>{let n=Number($('sample').value);ticks=ticks.slice(-n);calculate()};
  $('barrier').onchange=calculate;$('contract').onchange=()=>{lastSignal='';calculate()};
  $('mode').onchange=()=>{$('modeTitle').textContent=$('mode').value==='auto'?'Mode automatique · analyse':'Mode signal manuel';$('modeDesc').textContent=$('mode').value==='auto'?'Analyse automatique des ticks, sans achat réel.':'Analyse active, aucune transaction envoyée.'};
